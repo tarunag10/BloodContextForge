@@ -14,6 +14,7 @@ from .budget import Budget
 from .graph import build_graph
 from .chunks import block, windows
 from .duplicates import report as duplicate_report
+from .watcher import NativeWatcher, WatchError
 
 SCHEMA_VERSION = 1
 MAX_FILE = 512 * 1024
@@ -229,19 +230,39 @@ class Engine:
         finally:
             conn.close()
 
-    def watch(self, interval=2.0, iterations=0):
-        """Portable refresh loop; emits only changed snapshots, or the initial snapshot."""
+    def watch(self, interval=2.0, iterations=0, executable=None):
+        """Refresh on native notifications or portable polling; periodically reconcile."""
         import time
         if not 0.25 <= interval <= 3600 or not 0 <= iterations <= 100000:
             raise ForgeError("Invalid watch interval or iteration count.")
+        executable = executable or os.getenv("CONTEXTFORGE_WATCHER")
+        watcher = None
         count = 0
-        while not iterations or count < iterations:
-            stats = self.index()
-            if count == 0 or stats["updated"] or stats["removed"]:
-                yield stats
-            count += 1
-            if not iterations or count < iterations:
-                time.sleep(interval)
+        try:
+            watcher = NativeWatcher(executable, self.root) if executable else None
+            if watcher:
+                watcher.start()
+            while not iterations or count < iterations:
+                trigger = "initial" if count == 0 else "poll"
+                if count:
+                    if watcher:
+                        signal = watcher.read(interval)
+                        trigger = signal or "reconcile"
+                        if signal == "overflow":
+                            watcher.start()
+                    else:
+                        time.sleep(interval)
+                stats = self.index()
+                stats["watch_backend"] = "blood-events" if watcher else "poll"
+                stats["trigger"] = trigger
+                if count == 0 or stats["updated"] or stats["removed"] or trigger == "overflow":
+                    yield stats
+                count += 1
+        except WatchError as exc:
+            raise ForgeError(str(exc)) from exc
+        finally:
+            if watcher:
+                watcher.close()
 
     def pack(self, query: str = "", budget: int = 12000, *, encoding=None,
              reserve=0, dependency_depth=1) -> dict:

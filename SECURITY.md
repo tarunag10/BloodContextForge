@@ -11,3 +11,5 @@ The optional MCP server is local stdio, fixed to one repository. Do not expose i
 Report potential vulnerabilities privately through GitHub's private vulnerability reporting if enabled; otherwise open an issue requesting a private channel without posting exploit details or confidential material.
 
 Native execution is opt-in via a trusted absolute executable or explicit shared-library path. Do not load a library from an untrusted repository. The process backend is preferred for isolation. The C ABI requires valid, disjoint buffers and is an early-alpha contract. Kernel results are checked for required instructions, unique candidate selection and budgets; invalid or failed configured backends fail rather than silently downgrade. Exact token adapters may download tokenizer vocabulary assets but do not send repository text to a provider.
+
+The optional Blood watcher receives only the authorised root directory and emits control signals, not file paths. It runs as the same OS user, has filesystem and environment capabilities via pinned upstream dependencies, and is not an OS sandbox; configure it only for trusted local checkouts.

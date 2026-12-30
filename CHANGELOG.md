@@ -8,4 +8,4 @@
 ## 0.2.0a1
 - Blood JSON kernel for deterministic budget planning, lexical scoring and bounded graph expansion, plus versioned C ABI.
 - Exact encoding token budgets with reserved capacity, line-range excerpts and chunk hashes, conservative dependency graph, and near-duplicate reports.
-- Optional Tree-sitter language grammars, incremental polling watch, reviewable agent MCP configurations, expanded MCP tools and native parity CI.
+- Optional Tree-sitter language grammars, Blood-native filesystem event watch and portable polling fallback, reviewable agent MCP configurations, expanded MCP tools and native parity CI.

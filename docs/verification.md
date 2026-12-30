@@ -22,4 +22,6 @@ One 1,000-candidate planning workload and a 203-file synthetic retrieval fixture
 All backends recovered the two known relevant files and mandatory instruction file, with identical 700-byte context text against 123,694 Python source bytes. This narrow synthetic comparison does not show a general speedup; serialization and process overhead can outweigh the pure kernel gain. It is not an agent task-success or real-world corpus benchmark.
 
 ## Open scope
-Native event notifications, broader dependency analysis, full native storage/parsing, per-provider prompt-template token accounting, macOS/ARM native builds, external-agent live integration and production security review are not certified by these tests.
+Broader dependency analysis, full native storage/parsing, per-provider prompt-template token accounting, macOS/ARM native builds, external-agent live integration and production security review are not certified by these tests.
+
+Native watcher follow-up: official Blood watch/walk packages locked to upstream v0.0.25 commit; watcher built with zero lint findings. Linux subprocess emitted ready then refresh on a real file creation; the host integration test also passed with event-driven update and periodic-reconciliation fallback. The expanded test suite includes 33 test cases.

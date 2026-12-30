@@ -6,6 +6,7 @@ Pinned upstream compiler: **0.0.25**. Reference boundary: versioned JSON request
 # With official Blood and Clang 16+ installed, from repository root
 bash scripts/build-native.sh
 export CONTEXTFORGE_NATIVE="$PWD/native/blood/build/contextforge-native"
+export CONTEXTFORGE_WATCHER="$PWD/native/blood/build/contextforge-watch"
 # or use the shared library (do not set both)
 # export CONTEXTFORGE_NATIVE_LIBRARY="$PWD/native/blood/build/libcontextforge.so"
 contextforge backend

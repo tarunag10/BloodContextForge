@@ -4,9 +4,16 @@ import sys
 from pathlib import Path
 
 
-def agent_config(target, root, executable=None):
+def agent_config(target, root, executable=None, native=None, library=None):
     exe = str(Path(executable or sys.executable).expanduser().resolve())
-    args = ["-m", "contextforge", "--root", str(Path(root).resolve()), "mcp"]
+    args = ["-m", "contextforge", "--root", str(Path(root).resolve())]
+    if native and library:
+        raise ValueError("Choose one native backend.")
+    if native:
+        args.extend(["--native", str(Path(native).expanduser().resolve())])
+    if library:
+        args.extend(["--native-library", str(Path(library).expanduser().resolve())])
+    args.append("mcp")
     entry = {"command": exe, "args": args}
     if target == "opencode":
         return {"format": "json", "filename": "opencode.jsonc",

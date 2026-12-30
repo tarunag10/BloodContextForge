@@ -89,10 +89,26 @@ class AdvancedTests(unittest.TestCase):
 
     def test_watch_updates(self):
         self.write("a.py","def a(): pass")
-        watcher=self.engine.watch(.25,2)
-        self.assertEqual(next(watcher)["updated"],1)
-        self.write("a.py","def b(): pass")
-        self.assertEqual(next(watcher)["updated"],1)
+        from unittest.mock import patch
+        with patch.dict(os.environ, {"CONTEXTFORGE_WATCHER": ""}):
+            watcher=self.engine.watch(.25,2)
+            self.assertEqual(next(watcher)["updated"],1)
+            self.write("a.py","def b(): pass")
+            self.assertEqual(next(watcher)["updated"],1)
+            with self.assertRaises(StopIteration):
+                next(watcher)
+
+    @unittest.skipUnless(os.getenv("CONTEXTFORGE_WATCHER"), "native watcher not configured")
+    def test_native_event_updates(self):
+        self.write("a.py","def a(): pass")
+        watcher=self.engine.watch(10,2)
+        self.addCleanup(watcher.close)
+        first=next(watcher)
+        self.assertEqual(first["watch_backend"],"blood-events")
+        self.write("a.py","def changed(): pass")
+        event=next(watcher)
+        self.assertEqual(event["trigger"],"refresh")
+        self.assertEqual(event["updated"],1)
         with self.assertRaises(StopIteration):
             next(watcher)
 
@@ -129,6 +145,9 @@ class AdvancedTests(unittest.TestCase):
         self.assertIn("servers",agent_config("opencode",self.root)["config"]["mcp"])
         self.assertIn("contextforge",agent_config("hermes",self.root)["config"]["mcp_servers"])
         self.assertIn("contextforge",agent_config("claude-code",self.root)["config"]["mcpServers"])
+        native=agent_config("claude-code",self.root,native="/tmp/kernel")["config"]["mcpServers"]["contextforge"]["args"]
+        self.assertIn("--native",native)
+        self.assertIn("/tmp/kernel",native)
         self.assertFalse((self.root/".mcp.json").exists())
 
 

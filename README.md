@@ -123,6 +123,7 @@ Build the native executable and shared library using [Blood 0.0.25](https://gith
 ```sh
 bash scripts/build-native.sh
 export CONTEXTFORGE_NATIVE="$PWD/native/blood/build/contextforge-native"
+export CONTEXTFORGE_WATCHER="$PWD/native/blood/build/contextforge-watch"
 contextforge backend
 python -m pip install '.[mcp,tokens,parsers]'
 ```
@@ -138,6 +139,6 @@ contextforge handoff --target aider --query "authentication" --text
 contextforge agent-config --target opencode
 ```
 
-The Blood kernel runs planning, lexical scoring and graph traversal. The Python host preserves the stable CLI, Git, SQLite, AST, optional Tree-sitter and tokenizer/MCP adapters. If Blood is not configured the reference kernel is used; an explicitly configured native failure never silently falls back. Token counts are exact for the explicitly selected encoding and **pack text only**. Reserve headroom for system/tool messages and provider templates. Initial vocabulary downloads may occur from the tokenizer's official sources. Chunk-level retrieval preserves line numbers and SHA-256 provenance; near duplicates are reported (not suppressed). The polling watcher refreshes local state without opening ports.
+The Blood kernel runs planning, lexical scoring and graph traversal. The Python host preserves the stable CLI, Git, SQLite, AST, optional Tree-sitter and tokenizer/MCP adapters. If Blood is not configured the reference kernel is used; an explicitly configured native failure never silently falls back. Token counts are exact for the explicitly selected encoding and **pack text only**. Reserve headroom for system/tool messages and provider templates. Initial vocabulary downloads may occur from the tokenizer's official sources. Chunk-level retrieval preserves line numbers and SHA-256 provenance; near duplicates are reported (not suppressed). The optional Blood event watcher refreshes on filesystem notifications, handles overflow by restarting and reconciling, and periodically rescans for missed changes; the polling watcher remains a dependency-free fallback. Neither opens ports.
 
 Agent configurations are reviewable fragments and are never installed or used to launch agents automatically. OpenCode v1/v2, Codex, Hermes and Claude Code MCP shapes are supported; Aider uses a reviewed context file. AI Switchboard and Repository Factory can consume the versioned Python/JSON boundary without modifications to those external repositories.

@@ -34,10 +34,12 @@ jobs:
       - name: Test native process
         run: |
           export CONTEXTFORGE_NATIVE="$PWD/native/blood/build/contextforge-native"
+          export CONTEXTFORGE_WATCHER="$PWD/native/blood/build/contextforge-watch"
           python -m unittest discover -s tests -v
       - name: Test native shared library
         run: |
           export CONTEXTFORGE_NATIVE_LIBRARY="$PWD/native/blood/build/libcontextforge.so"
+          export CONTEXTFORGE_WATCHER="$PWD/native/blood/build/contextforge-watch"
           python -m unittest discover -s tests -v
       - uses: actions/upload-artifact@v4
         with:

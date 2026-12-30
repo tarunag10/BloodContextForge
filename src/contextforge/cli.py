@@ -27,7 +27,8 @@ def parser() -> argparse.ArgumentParser:
     dup.add_argument("--threshold", type=float, default=0.8)
     dup.add_argument("--max-files", type=int, default=500)
     watch = cmds.add_parser("watch", help="Refresh incrementally while the repository changes")
-    watch.add_argument("--interval", type=float, default=2)
+    watch.add_argument("--interval", type=float, default=2, help="Polling/reconciliation interval")
+    watch.add_argument("--watcher", help="Absolute path to Blood native watcher")
     watch.add_argument("--iterations", type=int, default=0, help="0 runs until interrupted")
     config = cmds.add_parser("agent-config", help="Print reviewable local MCP configuration")
     config.add_argument("--target", required=True)
@@ -66,7 +67,7 @@ def main(argv=None) -> int:
                 return 0
             engine = Engine(getattr(args, "path", None) or args.root, backend=backend)
             if args.command == "watch":
-                for event in engine.watch(args.interval, args.iterations):
+                for event in engine.watch(args.interval, args.iterations, args.watcher):
                     print(json.dumps(event), flush=True)
                 return 0
             options = dict(encoding=getattr(args, "encoding", None),
@@ -77,7 +78,7 @@ def main(argv=None) -> int:
                 "map": lambda: engine.repository_map(),
                 "graph": lambda: engine.graph(),
                 "duplicates": lambda: engine.duplicates(args.threshold, args.max_files),
-                "agent-config": lambda: agent_config(args.target, engine.root),
+                "agent-config": lambda: agent_config(args.target, engine.root, native=backend.executable, library=backend.library),
                 "pack": lambda: engine.pack(args.query, args.budget, **options),
                 "changes": lambda: engine.changes(args.since),
                 "handoff": lambda: engine.handoff(args.target, args.query, args.budget, **options),
