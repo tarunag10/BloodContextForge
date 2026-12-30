@@ -46,7 +46,7 @@ Compression marks omitted identical consecutive lines; it conservatively retains
 | Budget | Conservative UTF-8 byte proxy for the context text; **not exact model tokens** |
 | Git changes | Changed paths since a verified commit, including working-tree changes and untracked paths |
 | Handoff | Versioned portable JSON for eight targets; no agent auto-launch |
-| MCP | Optional official Python SDK adapter, local stdio only; integration testing pending |
+| MCP | Optional official Python SDK adapter, local stdio only; stdio integration tested locally |
 | Blood | Experimental pure kernel pinned to upstream 0.0.25; compilation/parity/performance pending |
 
 Full-file selection is intentionally simple in this release: large files that do not fit are reported as omitted. Import declarations are not a resolved dependency graph. Relevant files can be missed by lexical retrieval. Exact duplicates are suppressed; semantic overlap is not yet detected.

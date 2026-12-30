@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bloodcontextforge"
+version = "0.1.0a1"
+description = "Local-first repository context preparation for coding agents"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.12,<2"]
+
+[project.scripts]
+contextforge = "contextforge.cli:main"
+contextforge-mcp = "contextforge.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

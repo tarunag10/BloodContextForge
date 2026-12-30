@@ -1,0 +1,15 @@
+.contextforge/
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.env
+.env.*
+.handoff/
+*.db
+*.db-wal
+*.db-shm
+native/blood/build/

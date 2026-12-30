@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ContextForge handoff v1",
+  "type": "object",
+  "required": ["schema_version", "target", "context", "note"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "target": {"enum": ["opencode", "hermes", "codex", "aider", "claude-code", "ai-switchboard", "repository-factory", "generic"]},
+    "note": {"type": "string"},
+    "context": {
+      "type": "object",
+      "required": ["schema_version", "revision", "query", "budget", "budget_unit", "used", "included", "omitted", "text"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "revision": {"type": "string"},
+        "query": {"type": "string"},
+        "budget": {"type": "integer", "minimum": 256, "maximum": 250000},
+        "budget_unit": {"const": "utf8_bytes_proxy"},
+        "used": {"type": "integer", "minimum": 0},
+        "included": {"type": "array", "items": {"type": "string"}},
+        "omitted": {"type": "array", "items": {"type": "object"}},
+        "text": {"type": "string"}
+      }
+    }
+  }
+}

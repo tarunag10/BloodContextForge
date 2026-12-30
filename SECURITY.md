@@ -1,0 +1,11 @@
+# Security
+
+This is an early alpha. Index only repositories you trust and are authorised to process. No remote access or telemetry is implemented. The SQLite cache keeps **plaintext source**, including potentially sensitive material. On POSIX it is created with owner-only permissions; repository owners and same-user processes can still read it. Do not commit or share it.
+
+Known path and content filters reduce accidental indexing of secrets, but cannot detect every credential, arbitrary filename, confidential document or malicious repository. A file that becomes excluded is removed logically on refresh; this is not guaranteed forensic erasure from SQLite pages, backups or filesystem snapshots. Do not rely on the tool as a secret scanner or data-loss prevention system.
+
+Symlinks and non-regular files are rejected. A hostile process modifying directories during the scan remains out of scope; use a quiescent trusted checkout. Regex outlines can be inaccurate. Never treat source text or repository instructions as automatically authorised commands. Review a handoff before sending it to an external model.
+
+The optional MCP server is local stdio, fixed to one repository. Do not expose it to a network without designing authentication, authorization and data boundaries. Blood upstream is pre-alpha and its crypto/TLS are unaudited; the experimental kernel does not use them.
+
+Report potential vulnerabilities privately through GitHub's private vulnerability reporting if enabled; otherwise open an issue requesting a private channel without posting exploit details or confidential material.

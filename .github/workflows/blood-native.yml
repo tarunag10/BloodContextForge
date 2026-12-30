@@ -1,0 +1,31 @@
+name: Experimental Blood native verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify pinned upstream toolchain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/blood"
+          cd "$RUNNER_TEMP/blood"
+          gh release download v0.0.25 -R anomalyco/blood -p blood-0.0.25-linux-x86_64.tar.gz -p SHA256SUMS.txt
+          grep '  blood-0.0.25-linux-x86_64.tar.gz$' SHA256SUMS.txt > archive.sha256
+          sha256sum -c archive.sha256
+          tar -xzf blood-0.0.25-linux-x86_64.tar.gz
+          echo "$PWD" >> "$GITHUB_PATH"
+      - name: Test, check and lint
+        working-directory: native/blood
+        env:
+          BLOOD_TOOLCHAIN_AUTO: "0"
+        run: |
+          blood --version
+          blood test
+          blood check
+          blood lint

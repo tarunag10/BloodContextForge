@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "contextforge": {
+      "command": "contextforge-mcp",
+      "args": ["--root", "/absolute/path/to/authorised/repository"]
+    }
+  }
+}
