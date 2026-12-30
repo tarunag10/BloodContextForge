@@ -1,0 +1,29 @@
+namespace contextforge_watch
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Clock, std.sys.Stdio, std.os.Libc } {
+    let args = std.os.args()
+    if args.len() != 1 { return 2 }
+    try {
+        let cfg = watch.Config.new()
+        cfg.ignore = [".contextforge", ".git", "node_modules", ".venv", "venv", "__pycache__", "build", "dist", "vendor"]
+        let w = watch.Watch.open(move cfg)?
+        defer watch.Watch.close(move w)
+        if w.attach(args[0]).is_none() { return 3 }
+        std.sys.Stdio.write_out("ready\n")?
+        let batch: Vec<watch.Event> = []
+        let over: Vec<watch.Overflow> = []
+        loop {
+            let n = w.next_batch(mut batch, 1000)?
+            let dropped = w.take_overflow(mut over)
+            if dropped > 0 {
+                std.sys.Stdio.write_out("overflow\n")?
+                return 4
+            }
+            if n > 0 { std.sys.Stdio.write_out("refresh\n")? }
+            batch.clear()
+            over.clear()
+        }
+    } catch {
+        std.sys.IoError { .. } => 1,
+    }
+}

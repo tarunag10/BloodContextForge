@@ -146,7 +146,7 @@ class UnitTests(unittest.TestCase):
         self.assertEqual(outline("broken.py", "def")[2], "unparsed")
         symbols, imports, parser = outline("a.ts", "export interface User {}\nimport x from 'x'")
         self.assertEqual(symbols[0]["name"], "User")
-        self.assertEqual(parser, "heuristic")
+        self.assertIn(parser, {"heuristic", "tree-sitter", "tree-sitter-partial"})
         self.assertTrue(imports)
 
 

@@ -1,27 +1,142 @@
-// Experimental pure kernel. No filesystem or network capabilities.
+namespace contextforge_native
+
+// All planning operates on bounded caller-owned input; no repository access.
 pub fn fits(used: u64, next: u64, budget: u64) -> bool {
     if used > budget { return false }
     next <= budget - used
 }
 
-pub fn literal_score(path: str, symbol: str, body: str, term: str) -> u64 {
-    if term.is_empty() { return 0 }
-    let score: u64 = 0
-    if path.contains(term) { score += 6 }
-    if symbol.contains(term) { score += 6 }
-    if body.contains(term) { score += 1 }
-    score
+@derive(std.Json, Copy)
+pub struct Item {
+    pub id: u64
+    pub cost: u64
+    pub group: u64
+    pub required: bool
 }
 
-test "budget exact fit and overflow safe" {
-    assert fits(20, 80, 100)
-    assert !fits(20, 81, 100)
-    assert !fits(101, 0, 100)
-    assert !fits(1, std.u64.MAX, std.u64.MAX)
+@derive(std.Json, Copy)
+pub struct Edge {
+    pub source: u64
+    pub target: u64
 }
 
-test "literal score prioritises names" {
-    assert literal_score("auth.py", "authenticate", "auth", "auth") == 13
-    assert literal_score("misc.py", "paint", "auth", "auth") == 1
-    assert literal_score("auth", "auth", "auth", "") == 0
+@derive(std.Json)
+pub struct Request {
+    pub operation: str
+    pub budget: u64
+    pub overhead: u64
+    pub entries: Vec<Item>
+    pub terms: Vec<str>
+    pub texts: Vec<str>
+    pub edges: Vec<Edge>
+    pub seeds: Vec<u64>
+    pub node_count: u64
+    pub depth: u64
+}
+
+@derive(std.Json)
+pub struct Response {
+    pub ok: bool
+    pub error: str
+    pub ids: Vec<u64>
+    pub scores: Vec<u64>
+    pub used: u64
+}
+
+priv fn failure(message: str) -> Response {
+    Response { ok: false, error: message.clone(), ids: [], scores: [], used: 0 }
+}
+
+priv fn success(move ids: Vec<u64>, move scores: Vec<u64>, used: u64) -> Response {
+    Response { ok: true, error: "", ids: move ids, scores: move scores, used }
+}
+
+// Required items always precede optional ones. Zero group means no deduplication.
+// The caller supplies unique candidate IDs and a deterministic relevance order.
+pub fn plan(req: Request) -> Response {
+    if req.entries.len() > 20000 || !fits(req.overhead, 0, req.budget) {
+        return failure("invalid budget or candidate count")
+    }
+    let seen_ids: Set<u64> = Set.new()
+    let groups: Set<u64> = Set.new()
+    let selected: Vec<u64> = []
+    let used = req.overhead
+    for item in req.entries {
+        if !seen_ids.insert(item.id) { return failure("duplicate candidate id") }
+        if item.required {
+            if !fits(used, item.cost, req.budget) { return failure("required instructions exceed budget") }
+            selected.push(item.id)
+            used += item.cost
+        }
+    }
+    for item in req.entries {
+        if !item.required {
+            if (item.group == 0 || !groups.contains(item.group)) && fits(used, item.cost, req.budget) {
+                selected.push(item.id)
+                used += item.cost
+                if item.group != 0 { let _ = groups.insert(item.group) }
+            }
+        }
+    }
+    success(move selected, [], used)
+}
+
+// Caller supplies Unicode-casefolded text; each distinct nonempty term counts once.
+pub fn score(req: Request) -> Response {
+    if req.terms.len() > 32 || req.texts.len() > 20000 { return failure("score input too large") }
+    let scores: Vec<u64> = []
+    for body in req.texts {
+        let count: u64 = 0
+        for term in req.terms {
+            if !term.is_empty() && body.contains(term) { count += 1 }
+        }
+        scores.push(count)
+    }
+    success([], move scores, 0)
+}
+
+// Breadth-layer expansion. Edge order and seeds are canonicalised by the host.
+pub fn expand(req: Request) -> Response {
+    if req.node_count > 20000 || req.edges.len() > 100000 || req.depth > 4 {
+        return failure("graph input too large")
+    }
+    let seen: Set<u64> = Set.new()
+    let current: Vec<u64> = []
+    let ids: Vec<u64> = []
+    for edge in req.edges {
+        if edge.source >= req.node_count || edge.target >= req.node_count {
+            return failure("invalid graph edge")
+        }
+    }
+    for seed in req.seeds {
+        if seed >= req.node_count { return failure("invalid seed") }
+        if seen.insert(seed) {
+            current.push(seed)
+            ids.push(seed)
+        }
+    }
+    for _ in 0..req.depth {
+        let following: Vec<u64> = []
+        for edge in req.edges {
+            if current.contains(edge.source) && seen.insert(edge.target) {
+                following.push(edge.target)
+                ids.push(edge.target)
+            }
+        }
+        current = move following
+        if current.is_empty() { break }
+    }
+    success(move ids, [], 0)
+}
+
+pub fn run(req: Request) -> Response {
+    if req.operation == "plan" { return plan(req) }
+    if req.operation == "score" { return score(req) }
+    if req.operation == "expand" { return expand(req) }
+    failure("unknown operation")
+}
+
+pub fn process(text: str) -> str fails { std.json.Bad } {
+    let req = std.json.decode<Request>(text)?
+    std.json.encode(run(req))
 }

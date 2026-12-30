@@ -15,7 +15,7 @@
         "revision": {"type": "string"},
         "query": {"type": "string"},
         "budget": {"type": "integer", "minimum": 256, "maximum": 250000},
-        "budget_unit": {"const": "utf8_bytes_proxy"},
+        "budget_unit": {"enum": ["utf8_bytes_proxy", "tokens"]},
         "used": {"type": "integer", "minimum": 0},
         "included": {"type": "array", "items": {"type": "string"}},
         "omitted": {"type": "array", "items": {"type": "object"}},

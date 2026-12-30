@@ -1,16 +1,20 @@
-# Blood-native kernel (experimental)
+# Blood native kernel
 
-This is the first isolated native kernel, not the production index engine or a drop-in replacement for SQLite FTS5. It provides bounded-addition and literal-match scoring primitives. The literal score is deliberately not a BM25-compatible score.
-
-Pin: Blood 0.0.25. Follow the [official toolchain setup](https://github.com/anomalyco/blood/tree/v0.0.25) on a supported host. Blood is pre-alpha; the compiler and its packages may change, and upstream warns that cryptography and TLS are unaudited. We do not use those facilities.
+Pinned upstream compiler: **0.0.25**. Reference boundary: versioned JSON requests for `plan`, `score`, and `expand`. The algorithms have no filesystem or network capability. The executable only uses stdio. The shared library exposes a caller-owned-buffer C ABI (version 1). No raw repository access or credentials are passed to the native kernel.
 
 ```sh
-cd native/blood
-blood test
-blood check
-blood lint
+# With official Blood and Clang 16+ installed, from repository root
+bash scripts/build-native.sh
+export CONTEXTFORGE_NATIVE="$PWD/native/blood/build/contextforge-native"
+export CONTEXTFORGE_WATCHER="$PWD/native/blood/build/contextforge-watch"
+# or use the shared library (do not set both)
+# export CONTEXTFORGE_NATIVE_LIBRARY="$PWD/native/blood/build/libcontextforge.so"
+contextforge backend
 ```
 
-The compiler is not available in the reference implementation's development environment; these native tests are **not yet verified**. A manually dispatched CI workflow is included. Do not advertise performance or ABI stability until native compilation, parity tests, benchmarks and review pass.
+Use `blood test --engine vm` in this directory when a native linker is unavailable. The CI workflow tests actual executable and shared library separately, including randomized reference comparisons.
 
-Next: implement a line-window planner, byte-budget packing, deterministic hashing via reviewed libraries, optional tree-sitter extraction, then a process boundary with versioned JSON. Native library/FFI exports come only after ownership and error contract review.
+Blood is pre-alpha; the compiler and ABI are pinned and this remains an early-alpha integration. No network or cryptographic Blood packages are used. Python provides trusted Git discovery, SQLite FTS5, language parsing, tokenizer adapters and MCP. Native performance claims require measured real workloads. Native configuration is explicit and fails loudly on errors; without it the deterministic reference is used.
+
+### ABI
+`contextforge_abi_version() -> uint32_t`, `contextforge_fits(uint64_t, uint64_t, uint64_t) -> uint32_t`, and `contextforge_process_json(const uint8_t*, size_t, uint8_t*, size_t) -> int64_t`. The JSON call returns bytes written, -1 for malformed input, -2 for insufficient buffer. Input/output must be disjoint, valid caller-owned buffers. Use the generated C header and ABI version check. See `src/contextforge/native.py` for protocol and host-side constraint validation.

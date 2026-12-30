@@ -10,3 +10,8 @@
 - **Handoff:** JSON envelope version 1; target name is a routing hint. Agents retain responsibility for interpreting the context and authorizing tools.
 - **Native:** initial Blood package has no OS capabilities. Later acceleration must preserve this public API, provenance and containment. Introduce a subprocess protocol before exposing an ABI.
 - **Budget:** hard bound on UTF-8 bytes of the pack's text, not the surrounding JSON envelope or model's context template. Exact tokenizer adapters and reserve accounting are a future requirement.
+
+## Native acceleration (0.2)
+The Python host owns filesystem/Git discovery, cache, FTS5, AST/Tree-sitter, tokenizer adapters and agent/MCP transport. Blood receives bounded JSON batches and executes ranked budget planning, lexical line scoring and dependency expansion; the host cross-checks selected IDs, required instructions, deduplication and byte/token accounting. Native can run out-of-process (preferred isolation) or via an explicitly loaded C ABI library. Source spans include the whole-file digest and excerpt hash. The final token budget is checked on the complete serialized text, not a sum of individual blocks.
+
+The graph only links uniquely resolvable local imports; ambiguous, third-party and unsupported language-specific resolution is reported. Near-duplicates use bounded token-shingle Jaccard similarity and are reported, not discarded. Watch supports the pinned upstream Blood watcher with private control-only output, event-triggered refresh, overflow restart and periodic reconciliation. Without the native watcher configuration it uses portable polling. No files outside the authorised working tree are automatically handed to agents.
