@@ -1,0 +1,77 @@
+namespace contextforge_native
+
+priv fn request(operation: str) -> Request {
+    Request { operation: operation.clone(), budget: 100, overhead: 10, entries: [],
+        terms: [], texts: [], edges: [], seeds: [], node_count: 0, depth: 0 }
+}
+
+test "budget exact fit and overflow safe" {
+    assert fits(20, 80, 100)
+    assert !fits(20, 81, 100)
+    assert !fits(101, 0, 100)
+    assert !fits(1, std.u64.MAX, std.u64.MAX)
+}
+
+test "required first then deduplicate and skip overlarge candidates" {
+    let r = request("plan")
+    r.entries.push(Item { id: 0, cost: 20, group: 1, required: false })
+    r.entries.push(Item { id: 1, cost: 10, group: 0, required: true })
+    r.entries.push(Item { id: 2, cost: 20, group: 1, required: false })
+    r.entries.push(Item { id: 3, cost: 90, group: 2, required: false })
+    r.entries.push(Item { id: 4, cost: 60, group: 2, required: false })
+    let out = plan(r)
+    assert out.ok
+    assert out.ids.len() == 3
+    assert out.ids[0] == 1
+    assert out.ids[1] == 0
+    assert out.ids[2] == 4
+    assert out.used == 100
+}
+
+test "required over budget and duplicate id refused" {
+    let r = request("plan")
+    r.entries.push(Item { id: 1, cost: 200, group: 0, required: true })
+    assert !plan(r).ok
+    r.entries.clear()
+    r.entries.push(Item { id: 1, cost: 10, group: 0, required: true })
+    r.entries.push(Item { id: 1, cost: 10, group: 0, required: false })
+    assert !plan(r).ok
+}
+
+test "line score counts distinct host supplied terms" {
+    let r = request("score")
+    r.terms.push("auth")
+    r.terms.push("token")
+    r.texts.push("auth auth token")
+    r.texts.push("other")
+    let out = score(r)
+    assert out.ok
+    assert out.scores[0] == 2
+    assert out.scores[1] == 0
+}
+
+test "graph expands by layers without loops" {
+    let r = request("expand")
+    r.node_count = 4
+    r.depth = 2
+    r.seeds.push(0)
+    r.edges.push(Edge { source: 0, target: 1 })
+    r.edges.push(Edge { source: 1, target: 2 })
+    r.edges.push(Edge { source: 2, target: 0 })
+    r.edges.push(Edge { source: 2, target: 3 })
+    let out = expand(r)
+    assert out.ok
+    assert out.ids.len() == 3
+    assert out.ids[2] == 2
+    r.edges.push(Edge { source: 0, target: 4 })
+    assert !expand(r).ok
+}
+
+test "json protocol roundtrip" {
+    let r = request("plan")
+    let encoded = std.json.encode(r)
+    let result = process(encoded)?
+    let out = std.json.decode<Response>(result)?
+    assert out.ok
+    assert out.used == 10
+}

@@ -1,0 +1,23 @@
+namespace contextforge_native
+
+@export("contextforge_abi_version")
+pub fn abi_version() -> u32 { 1 }
+
+@export("contextforge_fits")
+pub fn abi_fits(used: u64, next: u64, budget: u64) -> u32 {
+    if fits(used, next, budget) { 1 } else { 0 }
+}
+
+// Returns bytes written, -1 for invalid input, -2 for insufficient output capacity.
+// Caller supplies disjoint slices and retains ownership of both.
+@export("contextforge_process_json")
+pub fn abi_process(input: [u8], mut output: [u8]) -> i64 {
+    if input.len() > 16777216 { return -1 }
+    let text = std.text.from_utf8_slice(input) catch { std.Malformed { .. } => return -1 }
+    let result = process(text) catch { std.json.Bad { .. } => return -1 }
+    if result.len() > output.len() { return -2 }
+    for i in 0..result.len() {
+        output[i] = result.byte(i)
+    }
+    result.len().to_i64()
+}

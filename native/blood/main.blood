@@ -1,0 +1,14 @@
+namespace contextforge_native
+
+pub fn main() -> u8 needs { std.sys.Stdio } {
+    try {
+        let text = std.sys.Stdio.read_all_bytes(16777216)?.to_str()?
+        let result = process(text)?
+        std.sys.Stdio.write_out(result)?
+        0
+    } catch {
+        std.sys.IoError { .. } => 1,
+        std.Malformed { .. } => 2,
+        std.json.Bad { .. } => 2,
+    }
+}

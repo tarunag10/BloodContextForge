@@ -9,3 +9,5 @@ Symlinks and non-regular files are rejected. A hostile process modifying directo
 The optional MCP server is local stdio, fixed to one repository. Do not expose it to a network without designing authentication, authorization and data boundaries. Blood upstream is pre-alpha and its crypto/TLS are unaudited; the experimental kernel does not use them.
 
 Report potential vulnerabilities privately through GitHub's private vulnerability reporting if enabled; otherwise open an issue requesting a private channel without posting exploit details or confidential material.
+
+Native execution is opt-in via a trusted absolute executable or explicit shared-library path. Do not load a library from an untrusted repository. The process backend is preferred for isolation. The C ABI requires valid, disjoint buffers and is an early-alpha contract. Kernel results are checked for required instructions, unique candidate selection and budgets; invalid or failed configured backends fail rather than silently downgrade. Exact token adapters may download tokenizer vocabulary assets but do not send repository text to a provider.

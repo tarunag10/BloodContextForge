@@ -27,7 +27,7 @@ class MCPTests(unittest.TestCase):
                 async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=15)) as session:
                     await session.initialize()
                     names = {tool.name for tool in (await session.list_tools()).tools}
-                    self.assertEqual(names, {"index", "search", "repository_map", "pack", "changes", "handoff"})
+                    self.assertEqual(names, {"index", "search", "repository_map", "pack", "changes", "handoff", "graph", "duplicates"})
                     for name, args in [("index", {}), ("search", {"query": "authenticate"}),
                                        ("pack", {"query": "authenticate", "budget": 1000}),
                                        ("handoff", {"target": "opencode", "query": "authenticate"})]:

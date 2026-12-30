@@ -1,5 +1,7 @@
-name: Experimental Blood native verification
+name: Blood native verification
 on:
+  push:
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -8,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Download and verify pinned upstream toolchain
         env:
           GH_TOKEN: ${{ github.token }}
@@ -18,14 +23,23 @@ jobs:
           gh release download v0.0.25 -R anomalyco/blood -p blood-0.0.25-linux-x86_64.tar.gz -p SHA256SUMS.txt
           grep '  blood-0.0.25-linux-x86_64.tar.gz$' SHA256SUMS.txt > archive.sha256
           sha256sum -c archive.sha256
+          echo '0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84  blood-0.0.25-linux-x86_64.tar.gz' | sha256sum -c -
           tar -xzf blood-0.0.25-linux-x86_64.tar.gz
           echo "$PWD" >> "$GITHUB_PATH"
-      - name: Test, check and lint
-        working-directory: native/blood
+      - name: Compile and verify native kernel
         env:
           BLOOD_TOOLCHAIN_AUTO: "0"
+        run: bash scripts/build-native.sh
+      - run: python -m pip install '.[mcp,tokens,parsers]'
+      - name: Test native process
         run: |
-          blood --version
-          blood test
-          blood check
-          blood lint
+          export CONTEXTFORGE_NATIVE="$PWD/native/blood/build/contextforge-native"
+          python -m unittest discover -s tests -v
+      - name: Test native shared library
+        run: |
+          export CONTEXTFORGE_NATIVE_LIBRARY="$PWD/native/blood/build/libcontextforge.so"
+          python -m unittest discover -s tests -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contextforge-native-linux-x86_64
+          path: native/blood/build/

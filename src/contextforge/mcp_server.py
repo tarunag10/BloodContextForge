@@ -3,12 +3,12 @@ import argparse
 from .engine import Engine, ForgeError
 
 
-def create_server(root="."):
+def create_server(root=".", backend=None):
     try:
         from mcp.server.fastmcp import FastMCP
     except ImportError as exc:
         raise ForgeError("Install optional MCP support: pip install '.[mcp]'") from exc
-    engine = Engine(root)
+    engine = Engine(root, backend=backend)
     server = FastMCP("BloodContextForge")
 
     @server.tool()
@@ -27,9 +27,20 @@ def create_server(root="."):
         return engine.repository_map()
 
     @server.tool()
-    def pack(query: str = "", budget: int = 12000) -> dict:
-        """Prepare a local context pack, bounded by UTF-8 bytes."""
-        return engine.pack(query, budget)
+    def graph() -> dict:
+        """Conservative local dependency edges and unresolved imports."""
+        return engine.graph()
+
+    @server.tool()
+    def duplicates(threshold: float = 0.8, max_files: int = 500) -> dict:
+        """Report exact and potential near-duplicate files."""
+        return engine.duplicates(threshold, max_files)
+
+    @server.tool()
+    def pack(query: str = "", budget: int = 12000, encoding: str | None = None,
+             reserve: int = 0, dependency_depth: int = 1) -> dict:
+        """Prepare bounded context using byte proxy or an explicit tokenizer encoding."""
+        return engine.pack(query, budget, encoding=encoding, reserve=reserve, dependency_depth=dependency_depth)
 
     @server.tool()
     def changes(since: str) -> dict:
@@ -37,14 +48,14 @@ def create_server(root="."):
         return engine.changes(since)
 
     @server.tool()
-    def handoff(target: str, query: str = "", budget: int = 12000) -> dict:
+    def handoff(target: str, query: str = "", budget: int = 12000, encoding: str | None = None, reserve: int = 0) -> dict:
         """Export context data for a target agent; does not launch it."""
-        return engine.handoff(target, query, budget)
+        return engine.handoff(target, query, budget, encoding=encoding, reserve=reserve)
     return server
 
 
-def serve(root="."):
-    create_server(root).run(transport="stdio")
+def serve(root=".", backend=None):
+    create_server(root, backend=backend).run(transport="stdio")
 
 
 def main():
