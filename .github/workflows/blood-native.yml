@@ -41,7 +41,7 @@ jobs:
           export CONTEXTFORGE_NATIVE_LIBRARY="$PWD/native/blood/build/libcontextforge.so"
           export CONTEXTFORGE_WATCHER="$PWD/native/blood/build/contextforge-watch"
           python -m unittest discover -s tests -v
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: contextforge-native-linux-x86_64
           path: native/blood/build/
