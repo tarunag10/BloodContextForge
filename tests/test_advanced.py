@@ -147,7 +147,14 @@ class AdvancedTests(unittest.TestCase):
         self.assertIn("contextforge",agent_config("claude-code",self.root)["config"]["mcpServers"])
         native=agent_config("claude-code",self.root,native="/tmp/kernel")["config"]["mcpServers"]["contextforge"]["args"]
         self.assertIn("--native",native)
-        self.assertIn("/tmp/kernel",native)
+        self.assertIn(str(Path("/tmp/kernel").resolve()),native)
+        # macOS resolves /tmp to /private/tmp; verify a real symlink alias too.
+        real=self.root/"actual-kernel"
+        real.touch()
+        alias=self.root/"kernel-alias"
+        alias.symlink_to(real)
+        config=agent_config("claude-code",self.root,native=str(alias))["config"]["mcpServers"]["contextforge"]["args"]
+        self.assertIn(str(real.resolve()),config)
         self.assertFalse((self.root/".mcp.json").exists())
 
 

@@ -25,3 +25,5 @@ All backends recovered the two known relevant files and mandatory instruction fi
 Broader dependency analysis, full native storage/parsing, per-provider prompt-template token accounting, macOS/ARM native builds, external-agent live integration and production security review are not certified by these tests.
 
 Native watcher follow-up: official Blood watch/walk packages locked to upstream v0.0.25 commit; watcher built with zero lint findings. Linux subprocess emitted ready then refresh on a real file creation; the host integration test also passed with event-driven update and periodic-reconciliation fallback. The expanded test suite includes 33 test cases.
+
+Cross-platform CI caught the test's hard-coded Linux /tmp path versus macOS /private/tmp. The assertion now uses the platform's canonical path and additionally exercises an explicit symlink alias.
