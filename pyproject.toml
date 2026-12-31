@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bloodcontextforge"
-version = "0.2.0a1"
+version = "0.2.0a2"
 description = "Local-first repository context preparation for coding agents"
 readme = "README.md"
 requires-python = ">=3.11"

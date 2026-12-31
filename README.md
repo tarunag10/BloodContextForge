@@ -4,7 +4,7 @@
 
 BloodContextForge is an independent, local-first repository context preparation engine for AI coding agents. It aims to reduce repeated repository exploration before a prompt reaches a model, rather than simply compressing an oversized prompt afterwards.
 
-**Status: early alpha (0.2.0a1).** Runnable reference host with a Blood-native kernel, exact encoding token budgets and structured retrieval. Performance improvements and production readiness have not yet been established. This project is not affiliated with anomalyco or any agent vendor.
+**Status: early alpha (0.2.0a2).** Runnable reference host with a Blood-native kernel, exact encoding token budgets and structured retrieval. Performance improvements and production readiness have not yet been established. This project is not affiliated with anomalyco or any agent vendor.
 
 ## Quick start
 
