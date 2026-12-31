@@ -40,8 +40,11 @@ class ForgeError(RuntimeError):
 
 
 def git(root: Path, *args: str) -> bytes:
+    # Git's inherited environment can override -C (e.g. GIT_DIR and
+    # GIT_WORK_TREE). Discover and inspect only the explicitly selected tree.
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     try:
-        return subprocess.run(["git", "-C", str(root), *args], check=True,
+        return subprocess.run(["git", "-C", str(root), *args], check=True, env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               timeout=60).stdout
     except (OSError, subprocess.SubprocessError) as exc:

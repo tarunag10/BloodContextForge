@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Optional official MCP 1.x/2.x compatibility adapter; explicit structured tool results and expected domain errors, cross-major stdio coverage, venv-safe launcher fragments and fixed-repository Git environment isolation.
+
 ## 0.1.0a1
 - Initial reference implementation and package/CLI.
 - Git-aware content-addressed index, FTS5 search, outlines, bounded context packs, incremental refresh, exact duplicate detection and agent-neutral handoffs.

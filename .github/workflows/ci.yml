@@ -22,11 +22,41 @@ jobs:
       - run: contextforge --version
       - run: python benchmarks/run.py --files 100
   mcp-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        sdk: ["1.12.0", "1.30.0", "2.0.0", "2.4.1", "latest"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # Old SDK releases imported a private Pydantic helper removed in 2.12.
+      - run: python -m pip install '.[mcp,tokens]' 'mcp==1.12.0' 'pydantic>=2.11,<2.12'
+        if: matrix.sdk == '1.12.0'
+      - run: python -m pip install '.[mcp,tokens]' 'mcp==${{ matrix.sdk }}'
+        if: matrix.sdk != '1.12.0' && matrix.sdk != 'latest'
+      - run: python -m pip install '.[mcp,tokens]'
+        if: matrix.sdk == 'latest'
+      - run: python -m pip check
+      - run: python -c "import tiktoken; tiktoken.get_encoding('cl100k_base')"
+      - run: python -m unittest discover -s tests -p test_mcp.py -v
+  mcp-cross-major:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python -m pip install '.[mcp]'
-      - run: python -m unittest discover -s tests -p test_mcp.py -v
+      - run: |
+          python -m venv .venv/mcp1
+          python -m venv .venv/mcp2
+          .venv/mcp1/bin/python -m pip install '.[mcp,tokens]' 'mcp==1.30.0'
+          .venv/mcp2/bin/python -m pip install '.[mcp,tokens]' 'mcp==2.4.1'
+          .venv/mcp1/bin/python -c "import tiktoken; tiktoken.get_encoding('cl100k_base')"
+          CONTEXTFORGE_MCP_TEST_SERVER_PYTHON="$PWD/.venv/mcp2/bin/python" \
+            .venv/mcp1/bin/python -m unittest discover -s tests -p test_mcp.py -k test_stdio -v
+          CONTEXTFORGE_MCP_TEST_SERVER_PYTHON="$PWD/.venv/mcp1/bin/python" \
+            .venv/mcp2/bin/python -m unittest discover -s tests -p test_mcp.py -k test_stdio -v
