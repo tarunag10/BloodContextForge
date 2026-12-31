@@ -116,37 +116,42 @@ PYTHONPATH=src python benchmarks/run.py --files 200
 
 [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Benchmarks](benchmarks/README.md) · [Native Blood](native/blood/README.md) · [Contributing](CONTRIBUTING.md)
 
-## BloodWorks
+## Blood fleet
 
-Part of the [BloodWorks](https://github.com/tarunag10/BloodWorks) Blood fleet (hub README, catalog and the generated per-repo verification ledger: [docs/FLEET_VERIFICATION.md](https://github.com/tarunag10/BloodWorks/blob/main/docs/FLEET_VERIFICATION.md)).
+Part of the [BloodWorks](https://github.com/tarunag10/BloodWorks) Blood fleet — hub README, [catalog](https://github.com/tarunag10/BloodWorks/blob/main/catalog.json) and the generated [verification ledger](https://github.com/tarunag10/BloodWorks/blob/main/docs/FLEET_VERIFICATION.md).
 
-## License
+<details>
+<summary>All 30 Blood repositories</summary>
 
-MIT. See [LICENSE](LICENSE). Blood is a separate upstream project, licensed under MIT.
+- [BloodWorks](https://github.com/tarunag10/BloodWorks) — hub: catalog, ledger, shared packages
+- [Blood-AI-Switchboard](https://github.com/tarunag10/Blood-AI-Switchboard)
+- [BloodAPI](https://github.com/tarunag10/BloodAPI)
+- [BloodAgentOS](https://github.com/tarunag10/BloodAgentOS)
+- [BloodBenchmark](https://github.com/tarunag10/BloodBenchmark)
+- [BloodBrowser](https://github.com/tarunag10/BloodBrowser)
+- [BloodBuild](https://github.com/tarunag10/BloodBuild)
+- [BloodCache](https://github.com/tarunag10/BloodCache)
+- [BloodCode](https://github.com/tarunag10/BloodCode)
+- [BloodContextForge](https://github.com/tarunag10/BloodContextForge)
+- [BloodContract](https://github.com/tarunag10/BloodContract)
+- [BloodDB](https://github.com/tarunag10/BloodDB)
+- [BloodDeploy](https://github.com/tarunag10/BloodDeploy)
+- [BloodDocument](https://github.com/tarunag10/BloodDocument)
+- [BloodDrive](https://github.com/tarunag10/BloodDrive)
+- [BloodEvidence](https://github.com/tarunag10/BloodEvidence)
+- [BloodFlow](https://github.com/tarunag10/BloodFlow)
+- [BloodGit](https://github.com/tarunag10/BloodGit)
+- [BloodInference](https://github.com/tarunag10/BloodInference)
+- [BloodLegalLint](https://github.com/tarunag10/BloodLegalLint)
+- [BloodObserve](https://github.com/tarunag10/BloodObserve)
+- [BloodQueue](https://github.com/tarunag10/BloodQueue)
+- [BloodReason](https://github.com/tarunag10/BloodReason)
+- [BloodRegulatory](https://github.com/tarunag10/BloodRegulatory)
+- [BloodResearch](https://github.com/tarunag10/BloodResearch)
+- [BloodStudio](https://github.com/tarunag10/BloodStudio)
+- [BloodTerminal](https://github.com/tarunag10/BloodTerminal)
+- [BloodTest](https://github.com/tarunag10/BloodTest)
+- [BloodTransaction](https://github.com/tarunag10/BloodTransaction)
+- [BloodVector](https://github.com/tarunag10/BloodVector)
 
-## 0.2 native kernel and advanced features
-
-Build the native executable and shared library using [Blood 0.0.28](https://github.com/anomalyco/blood/tree/v0.0.28) and Clang 16+:
-
-```sh
-bash scripts/build-native.sh
-export CONTEXTFORGE_NATIVE="$PWD/native/blood/build/contextforge-native"
-export CONTEXTFORGE_WATCHER="$PWD/native/blood/build/contextforge-watch"
-contextforge backend
-python -m pip install '.[mcp,tokens,parsers]'
-```
-
-Then from the target checkout:
-```sh
-contextforge index .
-contextforge graph
-contextforge duplicates --threshold 0.8
-contextforge watch --interval 2
-contextforge pack --query "authentication" --budget 12000 --encoding cl100k_base --reserve 1000 --depth 2
-contextforge handoff --target aider --query "authentication" --text
-contextforge agent-config --target opencode
-```
-
-The Blood kernel runs planning, lexical scoring and graph traversal. The Python host preserves the stable CLI, Git, SQLite, AST, optional Tree-sitter and tokenizer/MCP adapters. If Blood is not configured the reference kernel is used; an explicitly configured native failure never silently falls back. Token counts are exact for the explicitly selected encoding and **pack text only**. Reserve headroom for system/tool messages and provider templates. Initial vocabulary downloads may occur from the tokenizer's official sources. Chunk-level retrieval preserves line numbers and SHA-256 provenance; near duplicates are reported (not suppressed). The optional Blood event watcher refreshes on filesystem notifications, handles overflow by restarting and reconciling, and periodically rescans for missed changes; the polling watcher remains a dependency-free fallback. Neither opens ports.
-
-Agent configurations are reviewable fragments and are never installed or used to launch agents automatically. OpenCode v1/v2, Codex, Hermes and Claude Code MCP shapes are supported; Aider uses a reviewed context file. AI Switchboard and Repository Factory can consume the versioned Python/JSON boundary without modifications to those external repositories.
+</details>
