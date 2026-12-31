@@ -1,6 +1,6 @@
 # Blood native kernel
 
-Pinned upstream compiler: **0.0.25**. Reference boundary: versioned JSON requests for `plan`, `score`, and `expand`. The algorithms have no filesystem or network capability. The executable only uses stdio. The shared library exposes a caller-owned-buffer C ABI (version 1). No raw repository access or credentials are passed to the native kernel.
+Pinned upstream compiler: **0.0.28**. Reference boundary: versioned JSON requests for `plan`, `score`, and `expand`. The algorithms have no filesystem or network capability. The executable only uses stdio. The shared library exposes a caller-owned-buffer C ABI (version 1). No raw repository access or credentials are passed to the native kernel.
 
 ```sh
 # With official Blood and Clang 16+ installed, from repository root

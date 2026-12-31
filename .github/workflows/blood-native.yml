@@ -9,7 +9,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -20,11 +20,11 @@ jobs:
           set -eu
           mkdir -p "$RUNNER_TEMP/blood"
           cd "$RUNNER_TEMP/blood"
-          gh release download v0.0.25 -R anomalyco/blood -p blood-0.0.25-linux-x86_64.tar.gz -p SHA256SUMS.txt
-          grep '  blood-0.0.25-linux-x86_64.tar.gz$' SHA256SUMS.txt > archive.sha256
+          gh release download v0.0.28 -R anomalyco/blood -p blood-0.0.28-linux-x86_64.tar.gz -p SHA256SUMS.txt
+          grep '  blood-0.0.28-linux-x86_64.tar.gz$' SHA256SUMS.txt > archive.sha256
           sha256sum -c archive.sha256
-          echo '0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84  blood-0.0.25-linux-x86_64.tar.gz' | sha256sum -c -
-          tar -xzf blood-0.0.25-linux-x86_64.tar.gz
+          echo '6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b  blood-0.0.28-linux-x86_64.tar.gz' | sha256sum -c -
+          tar -xzf blood-0.0.28-linux-x86_64.tar.gz
           echo "$PWD" >> "$GITHUB_PATH"
       - name: Compile and verify native kernel
         env:

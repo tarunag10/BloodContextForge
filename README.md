@@ -47,7 +47,7 @@ Compression marks omitted identical consecutive lines; it conservatively retains
 | Git changes | Changed paths since a verified commit, including working-tree changes and untracked paths |
 | Handoff | Versioned portable JSON for eight targets; no agent auto-launch |
 | MCP | Optional official Python SDK adapter, local stdio only; stdio integration tested locally |
-| Blood | Pinned 0.0.25 planning, scoring and traversal kernel with executable and C ABI build |
+| Blood | Pinned 0.0.28 planning, scoring and traversal kernel with executable and C ABI build |
 
 Larger files are excerpted with line-level provenance. Uniquely resolvable import edges support bounded graph expansion. Relevant files can still be missed by lexical retrieval. Exact duplicates are suppressed; near duplicates are reported as similarity signals rather than erased.
 
@@ -118,7 +118,7 @@ MIT. See [LICENSE](LICENSE). Blood is a separate upstream project, licensed unde
 
 ## 0.2 native kernel and advanced features
 
-Build the native executable and shared library using [Blood 0.0.25](https://github.com/anomalyco/blood/tree/v0.0.25) and Clang 16+:
+Build the native executable and shared library using [Blood 0.0.28](https://github.com/anomalyco/blood/tree/v0.0.28) and Clang 16+:
 
 ```sh
 bash scripts/build-native.sh

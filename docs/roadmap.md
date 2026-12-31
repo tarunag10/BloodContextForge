@@ -4,7 +4,7 @@
 Git-aware index, AST/heuristic map, lexical FTS5 retrieval, scoped instructions, digest dedup, byte-budget export, Git changes, conservative log reduction, portable handoffs, CLI and MCP.
 
 ## Phase 2: native core (delivered in 0.2 alpha)
-Pinned Blood 0.0.25 compiled executable and shared library. JSON protocol for planning, line scoring and dependency traversal, safe bounded buffers, reference parity tests and native CI. Host remains responsible for Git discovery, SQLite, parsing and tokenization. This is not a full Blood rewrite.
+Pinned Blood 0.0.28 compiled executable and shared library. JSON protocol for planning, line scoring and dependency traversal, safe bounded buffers, reference parity tests and native CI. Host remains responsible for Git discovery, SQLite, parsing and tokenization. This is not a full Blood rewrite.
 
 ## Phase 3: structural retrieval (delivered in 0.2 alpha)
 Line-level excerpts and hashes, conservative forward/reverse local import expansion, optional Tree-sitter parsers, exact encoding tokenizer and reserve accounting, bounded near-duplicate reporting, Blood-native event watch with periodic reconciliation, portable polling fallback and labelled synthetic benchmarking.

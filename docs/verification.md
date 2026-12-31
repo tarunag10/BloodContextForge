@@ -1,6 +1,6 @@
 # 0.2.0a1 verification
 
-Local Linux x86-64 verification with the official Blood 0.0.25 upstream archive (SHA-256 matched upstream checksum), Clang 19.1.7, Python 3.12, MCP 1.x and optional tokenizer/parser packages:
+Local Linux x86-64 verification with the official Blood 0.0.28 upstream archive (SHA-256 matched upstream checksum), Clang 19.1.7, Python 3.12, MCP 1.x and optional tokenizer/parser packages:
 
 - Blood check: passed; Blood lint: zero findings.
 - Blood VM tests: 6 passed; Blood compiled native tests: 6 passed.
@@ -24,6 +24,13 @@ All backends recovered the two known relevant files and mandatory instruction fi
 ## Open scope
 Broader dependency analysis, full native storage/parsing, per-provider prompt-template token accounting, macOS/ARM native builds, external-agent live integration and production security review are not certified by these tests.
 
-Native watcher follow-up: official Blood watch/walk packages locked to upstream v0.0.25 commit; watcher built with zero lint findings. Linux subprocess emitted ready then refresh on a real file creation; the host integration test also passed with event-driven update and periodic-reconciliation fallback. The expanded test suite includes 33 test cases.
+Native watcher follow-up: official Blood watch/walk packages locked to upstream v0.0.28 commit; watcher built with zero lint findings. Linux subprocess emitted ready then refresh on a real file creation; the host integration test also passed with event-driven update and periodic-reconciliation fallback. The expanded test suite includes 33 test cases.
 
 Cross-platform CI caught the test's hard-coded Linux /tmp path versus macOS /private/tmp. The assertion now uses the platform's canonical path and additionally exercises an explicit symlink alias.
+
+## Blood 0.0.28 re-verification
+
+- Native kernel and watcher toolchains bumped to Blood 0.0.28 (watcher `Grant` entries carry the required `source` field for 0.0.28).
+- `blood check` passed, `blood lint` zero findings, 6 VM/native kernel tests passed, executable and shared library built with Clang 18.
+- Full host suite: 33 passed with the reference backend, 33 passed with the native executable and 33 passed with the native shared library (MCP, tokenizer and Tree-sitter extras installed).
+- CI installs the checksum-pinned v0.0.28 linux-x86_64 archive.
