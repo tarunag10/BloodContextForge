@@ -6,7 +6,7 @@ Known path and content filters reduce accidental indexing of secrets, but cannot
 
 Symlinks and non-regular files are rejected. A hostile process modifying directories during the scan remains out of scope; use a quiescent trusted checkout. Regex outlines can be inaccurate. Never treat source text or repository instructions as automatically authorised commands. Review a handoff before sending it to an external model.
 
-The optional MCP server is local stdio, fixed to one repository. Do not expose it to a network without designing authentication, authorization and data boundaries. Blood upstream is pre-alpha and its crypto/TLS are unaudited; the experimental kernel does not use them.
+The optional MCP server is local stdio, fixed to one repository. Git subprocesses discard inherited GIT_* environment variables so a parent shell cannot redirect repository discovery through GIT_DIR or GIT_WORK_TREE. Tools are serialised within one MCP server process; this is not a cross-process lock or an OS sandbox. Do not expose it to a network without designing authentication, authorization and data boundaries. Blood upstream is pre-alpha and its crypto/TLS are unaudited; the experimental kernel does not use them.
 
 Report potential vulnerabilities privately through GitHub's private vulnerability reporting if enabled; otherwise open an issue requesting a private channel without posting exploit details or confidential material.
 

@@ -92,6 +92,10 @@ contextforge-mcp --root /absolute/path/to/repo
 
 Configure a compatible MCP client for stdio with that executable and arguments. The server is scoped to one Git repository and exposes index, search, repository_map, graph, duplicates, pack, changes and handoff. It does not launch another agent or open ports.
 
+The optional adapter supports official MCP SDK 1.x and 2.x. For a known 2.x setup use `python -m pip install '.[mcp,tokens]' 'mcp==2.4.1'`; to retain 1.x use `mcp==1.30.0` instead. If reproducing the old 1.12.0 SDK, also pin `pydantic>=2.11,<2.12` (newer Pydantic removed an internal helper used by that SDK). The MCP wire tool names and arguments are unchanged. Successful mapping results are structured JSON objects; `search` and `repository_map` expose their lists under `structuredContent.result`. Text content remains available to legacy clients; the SDKs can represent an empty list as no blocks or one JSON-array block. No MCP dependency is required for the CLI alone.
+
+Generate review-only configuration fragments with `contextforge --root /absolute/path/to/repo agent-config --target hermes`, `--target opencode` (v2), or `--target opencode-v1`. Copy only the printed `config` object after review. The executable is the active environment's Python launcher, not its resolved base-interpreter symlink.
+
 ### Python library
 
 ```python

@@ -1,11 +1,14 @@
 """Reviewable agent configuration; never writes agent configuration or starts agents."""
 import json
+import os
 import sys
 from pathlib import Path
 
 
 def agent_config(target, root, executable=None, native=None, library=None):
-    exe = str(Path(executable or sys.executable).expanduser().resolve())
+    # Keep the virtualenv launcher path; resolving a symlink can select the
+    # base interpreter without the installed package or SDK.
+    exe = os.path.abspath(os.path.expanduser(executable or sys.executable))
     args = ["-m", "contextforge", "--root", str(Path(root).resolve())]
     if native and library:
         raise ValueError("Choose one native backend.")
