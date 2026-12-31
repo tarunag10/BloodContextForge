@@ -65,7 +65,7 @@ class MCPTests(unittest.TestCase):
         self.write(self.root, "new.py", "def changed(): return 42\n")
         self.write(self.root, "ignored.py", "outside_only_sentinel\n")
         self.write(self.root, ".env", "outside_only_sentinel\n")
-        (self.root / "escape.py").symlik_to(self.other / "outside.py")
+        (self.root / "escape.py").symlink_to(self.other / "outside.py")
 
     @staticmethod
     def git(root, *args):
