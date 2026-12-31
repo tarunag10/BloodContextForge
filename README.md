@@ -116,6 +116,10 @@ PYTHONPATH=src python benchmarks/run.py --files 200
 
 [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Benchmarks](benchmarks/README.md) · [Native Blood](native/blood/README.md) · [Contributing](CONTRIBUTING.md)
 
+## BloodWorks
+
+Part of the [BloodWorks](https://github.com/tarunag10/BloodWorks) Blood fleet (hub README, catalog and the generated per-repo verification ledger: [docs/FLEET_VERIFICATION.md](https://github.com/tarunag10/BloodWorks/blob/main/docs/FLEET_VERIFICATION.md)).
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Blood is a separate upstream project, licensed under MIT.
