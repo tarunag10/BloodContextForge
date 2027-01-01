@@ -79,7 +79,7 @@ Context packs carry repository-relative paths and SHA-256 hashes, and a revision
 - [Aider](integrations/aider/README.md)
 - [Claude Code](integrations/claude-code/README.md)
 - [AI Switchboard](integrations/ai-switchboard/README.md)
-- [CodeCounsel Repository Factory](integrations/repository-factory/README.md)
+- [Repository Factory](integrations/repository-factory/README.md)
 
 These examples use a common portable boundary, not modifications to those projects. No credentials or network services are required.
 

@@ -13,3 +13,4 @@ dist/
 *.db-wal
 *.db-shm
 native/blood/build/
+*.pyc
